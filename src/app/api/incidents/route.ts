@@ -3,12 +3,19 @@ import { createClient } from "@/lib/supabase/server";
 import { incidentInputSchema } from "@/lib/validation";
 import { classifyIncident } from "@/lib/ai/classify";
 import { rateLimit } from "@/lib/rate-limit";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 // POST /api/incidents
 // Auth required. Validates input → classifies (AI + fallback) → inserts the
 // incident AS the signed-in user (RLS enforced). The Gemini key lives only
 // here on the server; it is never exposed to the browser.
 export async function POST(request: Request) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured yet." },
+      { status: 503 }
+    );
+  }
   const supabase = createClient();
 
   const {

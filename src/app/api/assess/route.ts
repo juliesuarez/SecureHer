@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { computeScore, QUESTIONS, type Answers } from "@/lib/assessment";
 import { generateRecommendations } from "@/lib/ai/assess";
 import { rateLimit } from "@/lib/rate-limit";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 // Answers must be a yes/no for each known question id — never trust the client.
 const answersSchema = z.object(
@@ -13,6 +14,12 @@ const answersSchema = z.object(
 // POST /api/assess — auth required. Scores server-side, gets AI (or fallback)
 // recommendations, saves the assessment (RLS), and returns the result.
 export async function POST(request: Request) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured yet." },
+      { status: 503 }
+    );
+  }
   const supabase = createClient();
 
   const {

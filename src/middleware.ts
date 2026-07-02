@@ -1,11 +1,16 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
 // Refreshes the Supabase auth session on every request so Server Components and
 // Route Handlers always see a valid, current session.
 export async function middleware(request: NextRequest) {
+  // If Supabase isn't configured yet, skip auth entirely so the site still
+  // serves (static features work). Prevents a site-wide 500 before env setup.
+  if (!isSupabaseConfigured()) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

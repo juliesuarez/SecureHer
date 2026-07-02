@@ -3,10 +3,23 @@ import { createClient } from "@/lib/supabase/server";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import { StatusSelect } from "@/components/StatusSelect";
 import { INCIDENT_TYPE_LABELS, type Incident } from "@/lib/types";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 // Server Component. Reads the signed-in user's incidents. RLS guarantees only
 // their own rows are ever returned, even though we don't filter by user_id here.
 export default async function DashboardPage() {
+  if (!isSupabaseConfigured()) {
+    return (
+      <div className="max-w-md">
+        <h1 className="text-2xl font-bold">My reports</h1>
+        <p className="mt-2 text-slate-600">
+          Sign-in isn&apos;t available yet — the app needs its Supabase keys
+          configured. See the README for setup.
+        </p>
+      </div>
+    );
+  }
+
   const supabase = createClient();
 
   const {

@@ -21,8 +21,18 @@ export default function ReportPage() {
   const [result, setResult] = useState<Incident | null>(null);
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => setAuthed(!!data.user));
+    // Guard: if Supabase isn't configured, don't crash — just show the form
+    // gated behind sign-in (which will explain it's unavailable).
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      setAuthed(false);
+      return;
+    }
+    try {
+      const supabase = createClient();
+      supabase.auth.getUser().then(({ data }) => setAuthed(!!data.user));
+    } catch {
+      setAuthed(false);
+    }
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { INCIDENT_STATUSES } from "@/lib/types";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const patchSchema = z.object({ status: z.enum(INCIDENT_STATUSES) });
 
@@ -11,6 +12,12 @@ export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured yet." },
+      { status: 503 }
+    );
+  }
   const supabase = createClient();
 
   const {
