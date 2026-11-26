@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
           <footer className="mx-auto max-w-5xl space-y-1 px-4 py-8 text-sm text-slate-600">
             <p className="flex items-center gap-1.5 font-semibold"><Icon name="siren" className="h-4 w-4 text-red-600" /> {t.footer}</p>
-            <p>SecureHer · Uganda</p>
+            <p>SecureHer · Uganda · Built by Julie Nakawesi</p>
             {showDraft && <p className="flex items-center gap-1.5 text-amber-700"><Icon name="warning" className="h-4 w-4" /> {t.draft}</p>}
           </footer>
         </LangProvider>
