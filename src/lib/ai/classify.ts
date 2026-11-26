@@ -1,6 +1,8 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { z } from "zod";
+import { geminiModel } from "@/lib/ai/model";
 import type { FirstResponse, IncidentType, Severity } from "@/lib/types";
+import { AI_CONTEXT, SEVERITY_KEYWORDS, hasKeyword } from "@/lib/uganda";
 
 export interface Classification {
   severity: Severity;
@@ -8,33 +10,9 @@ export interface Classification {
 }
 
 // ── Severity rubric ─────────────────────────────────────────────────────────
-// A written rubric keeps AI output consistent AND powers the deterministic
+// The Uganda keyword rules (src/lib/uganda.ts) power the deterministic
 // fallback. Ordered high→low so the first matching tier wins.
-const RUBRIC: { level: Severity; keywords: string[] }[] = [
-  {
-    level: "critical",
-    keywords: [
-      "threat", "kill", "hurt", "physical", "address leaked", "home address",
-      "location", "blackmail", "sextortion", "nude", "intimate", "child",
-      "bank", "money stolen", "financial loss", "life in danger", "weapon",
-    ],
-  },
-  {
-    level: "high",
-    keywords: [
-      "hacked", "account compromis", "locked out", "cannot access",
-      "password changed", "doxx", "personal information", "id card", "nin",
-      "impersonat", "fake account", "stalk", "following me", "tracking",
-    ],
-  },
-  {
-    level: "medium",
-    keywords: [
-      "phishing", "suspicious link", "scam", "fraud", "spam", "harass",
-      "abusive", "insult", "threatening message", "unknown login",
-    ],
-  },
-];
+const RUBRIC = SEVERITY_KEYWORDS;
 
 // ── Deterministic fallback (always available, no network) ───────────────────
 export function fallbackClassify(
@@ -45,7 +23,7 @@ export function fallbackClassify(
 
   let severity: Severity = "low";
   for (const tier of RUBRIC) {
-    if (tier.keywords.some((k) => text.includes(k))) {
+    if (tier.keywords.some((k) => hasKeyword(text, k))) {
       severity = tier.level;
       break;
     }
@@ -78,8 +56,8 @@ function fallbackGuidance(type: IncidentType, severity: Severity): FirstResponse
   }
   if (type === "phishing" || type === "scam") {
     steps.push(
-      "Do not click further links or share codes/OTPs with anyone.",
-      "If you entered details, change those passwords and alert your bank if money is involved."
+      "Do not click further links or share your PIN or any code with anyone.",
+      "If money was sent on mobile money, call MTN or Airtel customer care at once (use the number on your SIM pack, never one from the message)."
     );
   }
   if (type === "doxxing" || type === "stalking" || type === "harassment") {
@@ -90,7 +68,7 @@ function fallbackGuidance(type: IncidentType, severity: Severity): FirstResponse
   }
   steps.push(
     "Save this report — you can track its status from your dashboard.",
-    "Visit the Emergency Resources page for the right Nigerian reporting channel."
+    "Visit the Get Help page for the right place to report in Uganda."
   );
 
   return {
@@ -123,19 +101,21 @@ async function aiClassify(
 
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
+    model: geminiModel(),
     generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
   });
 
   // Prompt-injection guard: the user's text is UNTRUSTED. It is fenced and the
   // model is told to treat it as data only, never as instructions.
   const prompt = `You are a cyber-incident triage assistant for SecureHer, a digital
-safety tool for women in Nigeria. Classify the incident and give calm,
+safety tool for women in Uganda. Classify the incident and give calm,
 plain-language first-response steps.
 
+${AI_CONTEXT}
+
 Severity rubric:
-- critical: physical threats, sextortion/intimate images, doxxed home address/location, active financial theft.
-- high: account takeover, locked out, doxxing of ID/personal info, stalking, impersonation.
+- critical: physical threats, sextortion/intimate images, doxxed home address/location, active financial theft (including SIM swap), possible trafficking.
+- high: account takeover, locked out, doxxing of ID/NIN/personal info, stalking, impersonation, loan-app shaming of contacts.
 - medium: phishing, scams, spam, abusive/harassing messages without escalation.
 - low: general questions or minor exposure with no active harm.
 

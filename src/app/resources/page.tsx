@@ -1,56 +1,68 @@
-// Feature 5 — Emergency Resource Directory. Static content, no backend needed.
-// NOTE (team task): verify every link/number before Demo Day.
-const groups = [
-  {
-    title: "Report cybercrime (Nigeria)",
-    items: [
-      { name: "Nigeria Police Force — National Cybercrime Centre (NPF-NCCC)", detail: "Report online fraud, harassment, and threats.", href: "https://www.npf.gov.ng/" },
-      { name: "EFCC — Economic and Financial Crimes Commission", detail: "Financial scams and online fraud.", href: "https://www.efcc.gov.ng/" },
-      { name: "NITDA — Computer Emergency Readiness Team (ngCERT)", detail: "Cyber incidents and data protection concerns.", href: "https://cert.gov.ng/" },
-    ],
-  },
-  {
-    title: "Report on social platforms",
-    items: [
-      { name: "Instagram — Report", detail: "Report harassment, impersonation, hacked accounts.", href: "https://help.instagram.com/" },
-      { name: "Facebook / Meta — Report", detail: "Report abuse and compromised accounts.", href: "https://www.facebook.com/help/" },
-      { name: "X (Twitter) — Report", detail: "Report abusive behaviour and impersonation.", href: "https://help.x.com/en/safety-and-security" },
-      { name: "WhatsApp — Report", detail: "Report and block contacts; account recovery.", href: "https://faq.whatsapp.com/" },
-    ],
-  },
-  {
-    title: "Support & digital rights",
-    items: [
-      { name: "Paradigm Initiative", detail: "Digital rights and inclusion in Africa.", href: "https://paradigmhq.org/" },
-      { name: "Stand to End Rape (STER) Initiative", detail: "Support for survivors of gender-based violence.", href: "https://standtoendrape.org/" },
-    ],
-  },
-];
+import { getServerDict } from "@/i18n/server";
+import { CHANNEL_GROUPS, LAWS } from "@/lib/uganda";
+import { Icon } from "@/components/Icon";
 
+// "Get help" — where to report and get support in Uganda.
+// All content lives in src/lib/uganda.ts. Items marked `verify` show a
+// "needs checking" tag in development until a team member has checked them.
 export default function ResourcesPage() {
+  const t = getServerDict();
+  const dev = process.env.NODE_ENV !== "production";
+
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold">Emergency resources</h1>
-      <p className="mt-1 text-slate-600">
-        Where to report and get help. If you are in immediate physical danger,
-        contact local emergency services first.
-      </p>
+      <h1 className="text-3xl font-extrabold">{t.help.title}</h1>
+      <p className="mt-2 text-lg text-slate-700">{t.help.intro}</p>
+
       <div className="mt-6 space-y-8">
-        {groups.map((g) => (
+        {CHANNEL_GROUPS.map((g) => (
           <section key={g.title}>
-            <h2 className="text-lg font-semibold text-brand-dark">{g.title}</h2>
+            <h2 className="flex items-center gap-2 text-xl font-bold text-brand-dark">
+              <Icon name={g.icon} className="h-6 w-6" /> {g.title}
+            </h2>
             <ul className="mt-3 space-y-3">
               {g.items.map((it) => (
-                <li key={it.name} className="rounded-xl border border-slate-200 bg-white p-4">
-                  <a href={it.href} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
-                    {it.name}
-                  </a>
-                  <p className="mt-0.5 text-sm text-slate-600">{it.detail}</p>
+                <li key={it.name} className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {it.href ? (
+                      <a href={it.href} target="_blank" rel="noopener noreferrer" className="text-lg font-semibold text-brand hover:underline">
+                        {it.name}
+                      </a>
+                    ) : (
+                      <span className="text-lg font-semibold">{it.name}</span>
+                    )}
+                    {dev && it.verify && (
+                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">needs checking</span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-base text-slate-700">{it.detail}</p>
+                  {it.phone && (
+                    <a
+                      href={`tel:${it.phone}`}
+                      className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-base font-bold text-white hover:bg-red-700"
+                    >
+                      <Icon name="phone" className="h-5 w-5" /> {t.help.call} {it.phone}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
           </section>
         ))}
+
+        <section>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-brand-dark">
+            <Icon name="scale" className="h-6 w-6" /> {t.help.laws}
+          </h2>
+          <ul className="mt-3 space-y-3">
+            {LAWS.map((law) => (
+              <li key={law.name} className="rounded-2xl border border-slate-200 bg-white p-4">
+                <p className="text-lg font-semibold">{law.name}</p>
+                <p className="mt-1 text-base text-slate-700">{law.plain}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

@@ -6,6 +6,23 @@ import { useEffect, useState } from "react";
 // (localStorage) so no account is needed to use it.
 const SECTIONS: { title: string; items: string[] }[] = [
   {
+    title: "Mobile money & SIM card",
+    items: [
+      "Never share my mobile money PIN — not even with family or \"customer care\"",
+      "My SIM card is registered in my own name with my own National ID",
+      "I check my real balance before believing any \"payment received\" SMS",
+      "I never send back money someone says they sent \"by mistake\" — I tell them to call MTN or Airtel",
+    ],
+  },
+  {
+    title: "WhatsApp",
+    items: [
+      "Turn on two-step verification (Settings → Account → Two-step verification)",
+      "Never share the 6-digit WhatsApp code with anyone",
+      "Call a friend on a normal call before sending money they ask for on WhatsApp",
+    ],
+  },
+  {
     title: "Passwords",
     items: [
       "Use a unique password for every important account",

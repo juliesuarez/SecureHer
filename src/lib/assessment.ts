@@ -12,13 +12,14 @@ export type Question = {
 };
 
 export const QUESTIONS: Question[] = [
-  { id: "reuse", text: "Do you reuse the same password on multiple accounts?", risky: "yes", weight: 20, tip: "Use a password manager and a unique password per account." },
-  { id: "2fa", text: "Have you turned on 2-factor authentication on your main email?", risky: "no", weight: 20, tip: "Turn on 2-factor authentication for email and banking." },
-  { id: "public", text: "Is your phone number or address visible on your public social profiles?", risky: "yes", weight: 15, tip: "Hide your phone number and address on public profiles." },
-  { id: "links", text: "Do you usually click links in messages from unknown senders?", risky: "yes", weight: 15, tip: "Don't click links from unknown senders; go to sites directly." },
-  { id: "updates", text: "Do you keep your phone and apps updated?", risky: "no", weight: 10, tip: "Enable automatic updates for your phone and apps." },
-  { id: "lock", text: "Is your phone protected with a PIN, pattern, or biometrics?", risky: "no", weight: 10, tip: "Lock your device with a PIN, pattern, or biometrics." },
-  { id: "backup", text: "Do you have recovery options (backup email/phone) set on key accounts?", risky: "no", weight: 10, tip: "Set backup email/phone recovery on important accounts." },
+  { id: "pin", text: "Has anyone else ever known your mobile money PIN?", risky: "yes", weight: 15, tip: "Change your mobile money PIN now and never share it — not even with family or \"customer care\"." },
+  { id: "reuse", text: "Do you use the same password on many accounts?", risky: "yes", weight: 15, tip: "Use a different password for each important account (email, Facebook, WhatsApp backup)." },
+  { id: "2fa", text: "Have you turned on WhatsApp two-step verification?", risky: "no", weight: 15, tip: "Turn on WhatsApp two-step verification: Settings → Account → Two-step verification." },
+  { id: "links", text: "Do you open links in messages from people you don't know?", risky: "yes", weight: 15, tip: "Don't open links from unknown senders. Check with SecureHer first." },
+  { id: "public", text: "Can strangers see your phone number or where you live on Facebook, TikTok or Instagram?", risky: "yes", weight: 10, tip: "Hide your phone number and home area on your public profiles." },
+  { id: "lock", text: "Is your phone locked with a PIN, pattern or fingerprint?", risky: "no", weight: 10, tip: "Lock your phone with a PIN, pattern or fingerprint." },
+  { id: "updates", text: "Do you update your phone and apps when asked?", risky: "no", weight: 10, tip: "Accept phone and app updates — they fix security holes." },
+  { id: "simreg", text: "Is your SIM card registered in your own name with your own National ID?", risky: "no", weight: 10, tip: "Make sure your SIM is registered in your own name, so only you can replace it." },
 ];
 
 export type Answers = Record<string, Answer>;

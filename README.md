@@ -1,99 +1,119 @@
-# SecureHer — Digital Safety & Incident Response Toolkit
+# SecureHer — Is this message a scam?
 
-A web app that helps women assess their digital risk, learn about threats, and
-**report cyber incidents to get immediate AI guidance** — with a private
-dashboard to track status.
+**Problem:** Young women in Uganda manage their money, jobs and businesses on their
+phones, but when a suspicious message arrives they have no quick, private way to
+check if it's real in their own language, so scammers take their money, photos and
+confidence.
 
-Women Techsters Bootcamp 5.1 · Group 11.
+**Solution:** SecureHer lets her forward or paste any suspicious message on WhatsApp
+or the web and get an instant 🔴/🟠/🟢 answer, with what to do next, in Luganda,
+Runyankole, Swahili or English, by text or voice. She doesn't need an account, and
+her message isn't stored.
 
-## Stack
-
-- **Next.js 14** (App Router, TypeScript) — UI **and** serverless API routes
-- **Supabase** — auth (passwordless magic link) + Postgres with Row-Level Security
-- **Google Gemini** — incident severity classification + first-response guidance
-- **Tailwind CSS** — accessible, responsive UI
-- **Vercel** — free hosting (HTTPS + serverless functions)
+Built for the kood/Garage48 Empowering Women Uganda Hackathon (Kampala, Dec 2026).
+Started as a Women Techsters Bootcamp 5.1 project (Group 11) and rebuilt for Uganda.
 
 ## Features
 
-| # | Feature | Route | Notes |
-|---|---------|-------|-------|
-| 1 | Risk assessment + score | `/assessment` | Deterministic MVP (no backend). AI upgrade = next step. |
-| 2 | Threat knowledge hub | `/learn` | Static content |
-| 3 | Safety checklist | `/checklist` | Progress saved in browser |
-| 4 | **Incident reporting & response** ⭐ | `/report`, `/dashboard` | AI classify + first-response + tracking |
-| 5 | Emergency resources | `/resources` | Static directory |
+| Feature | Where | Login? |
+|---|---|---|
+| ⭐ **Is this a scam?** Paste text or a screenshot and get a verdict, the reason and next steps | `/` | No |
+| ⭐ **WhatsApp bot**: forward a message, get the verdict back | `/api/whatsapp` | No |
+| 🌍 **4 languages**: English, Luganda, Runyankole, Kiswahili | language picker | No |
+| 🔊 **Read it to me** (when the phone has a voice for the language) | verdict screen | No |
+| 🚩 **Anonymous scam reports** and a weekly counter | verdict screen, home | No |
+| ✕ **Quick exit**: one tap (or Esc) leaves the site | every page | No |
+| 📖 **Common scams in Uganda**, with examples | `/learn` | No |
+| 🆘 **Get help in Uganda**: police, MTN/Airtel, UCC, PDPO, support groups | `/resources` | No |
+| ✅ Safety checklist, including mobile money and WhatsApp | `/checklist` | No |
+| 📊 Safety check-up score | `/assessment` | Optional |
+| 📝 Incident report with AI triage and a private dashboard | `/report`, `/dashboard` | Yes |
 
-## Local setup
+## Run it locally
 
-1. **Install Node 18.18+** (https://nodejs.org).
-2. Install deps:
-   ```bash
-   npm install
-   ```
-3. **Supabase**: create a free project at https://supabase.com → open **SQL Editor**
-   → paste and run [`supabase/schema.sql`](supabase/schema.sql).
-4. **Env**: copy `.env.example` to `.env.local` and fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase → Project Settings → API
-   - `GEMINI_API_KEY` — https://aistudio.google.com/app/apikey (free)
-5. Run:
-   ```bash
-   npm run dev
-   ```
-   Open http://localhost:3000.
+1. Install **Node 18.18+**, then run `npm install`.
+2. `npm run dev` and open http://localhost:3000.
 
-> Magic-link email: in Supabase → Authentication → URL Configuration, add
-> `http://localhost:3000/auth/callback` (and your Vercel URL) as a redirect URL.
+**That's it: with no settings at all, the app works using its built-in rules.** That
+keeps the demo safe if the Wi-Fi or the AI fails. To switch on the extras, copy
+`.env.example` to `.env.local` and fill in:
+
+- **AI answers (recommended):** `GEMINI_API_KEY` (free at https://aistudio.google.com/app/apikey).
+  If AI stops working, check that `GEMINI_MODEL` is still a current model name.
+- **Login, saved reports and the scam counter:** create a free Supabase project. In the
+  SQL Editor, run `supabase/schema.sql` and then `supabase/scam_reports.sql`. Add
+  `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Under
+  Authentication → URL Configuration, add `http://localhost:3000/auth/callback`.
+
+## WhatsApp bot
+
+The bot uses the **Meta WhatsApp Cloud API**. Meta gives you a free test phone number,
+which is enough for the demo.
+
+1. Create an app at https://developers.facebook.com → add the **WhatsApp** product.
+2. From *WhatsApp → API Setup*, copy the **access token** and the **phone number ID**.
+   Add your own phone as a test recipient.
+3. From *App settings → Basic*, copy the **app secret**.
+4. Deploy the app (see below), then in *WhatsApp → Configuration* set the webhook URL
+   to `https://<your-app>.vercel.app/api/whatsapp` and the verify token to the value
+   of your `WHATSAPP_VERIFY_TOKEN`. Subscribe to **messages**.
+5. Set the `WHATSAPP_*` variables from `.env.example` in Vercel.
+
+Users send *Luganda*, *Runyankole*, *Swahili* or *English* to change language. The
+chosen language is kept in memory only and resets when the server restarts.
 
 ## Deploy (Vercel, free)
 
-1. Push this repo to GitHub.
-2. Import it at https://vercel.com/new.
-3. Add the same env vars in **Project → Settings → Environment Variables**
-   (set `NEXT_PUBLIC_SITE_URL` to your Vercel URL).
-4. Deploy. Add `https://<your-app>.vercel.app/auth/callback` to Supabase redirect URLs.
+Import the GitHub repo at https://vercel.com/new, add the env vars, and deploy. Then
+add `https://<your-app>.vercel.app/auth/callback` to the Supabase redirect URLs.
 
-## Security model (why this is safe)
+## ⚠️ Before Demo Day: things a human must check
 
-- **AI key never reaches the browser.** Gemini is called only in the server route
-  `src/app/api/incidents/route.ts`. `GEMINI_API_KEY` has no `NEXT_PUBLIC_` prefix.
-- **Row-Level Security** on every table (`supabase/schema.sql`) — a user can only
-  read/write their own incidents and assessments. Default-deny.
-- **Passwordless auth** (magic link) — no passwords to store or leak.
-- **Input validation** with Zod before anything touches the AI or DB (`src/lib/validation.ts`).
-- **Prompt-injection guard** — user text is fenced and treated as untrusted data
-  in the AI prompt (`src/lib/ai/classify.ts`); AI output is schema-validated and
-  never drives privileged actions.
-- **Deterministic fallback** — if the AI call fails, the rule-based classifier
-  still returns severity + guidance, so the app never breaks in a demo.
-- **Rate limiting** on the AI endpoint (`src/lib/rate-limit.ts`).
-- **Security headers + CSP** in `next.config.mjs`.
-- **Minimise PII** — don't paste passwords/OTPs; incident text is not logged.
+- [ ] Every item marked `verify: true` in `src/lib/uganda.ts`: phone numbers and links
+      for the police, MTN, Airtel, UCC, PDPO, CERT.UG, Sauti 116, FIDA, WOUGNET,
+      Unwanted Witness. In development they show a yellow **needs checking** tag.
+- [ ] **Luganda and Runyankole** text in `src/i18n/dictionaries.ts` are draft
+      machine translations. A native speaker must check them, then set
+      `reviewed: true`. Also check the Swahili.
+- [ ] Ask a native speaker to rate the AI's answers in Luganda and Runyankole.
+- [ ] Replace the demo example messages with real (anonymised) ones you collected.
 
-## Next steps (post-MVP)
+## Security and privacy
 
-- **AI risk assessment**: add `src/app/api/assess/route.ts` mirroring the incidents
-  route to generate personalised recommendations from Gemini; store in `assessments`.
-- Incident **status updates** (new → in progress → resolved) from the dashboard.
-- Email confirmation on new reports.
-- Move rate limiting to Upstash Redis for multi-instance.
+- **Messages are never stored or logged.** The scam check is stateless.
+- **Personal data is masked before the AI sees it**: Ugandan phone numbers,
+  transaction IDs (8+ digits) and emails (`src/lib/scam/check.ts`).
+- **Scam reports are anonymous**: only the scam type and the date are stored. No one
+  can read the rows; the public sees only the weekly count (`supabase/scam_reports.sql`).
+- **The AI key and WhatsApp secrets never reach the browser** (no `NEXT_PUBLIC_` prefix).
+- **Every WhatsApp webhook call is signature-checked** with the Meta app secret.
+- **Prompt-injection guard:** the message is fenced as untrusted data, the AI output
+  is schema-validated, and messages that try to give the AI orders are flagged.
+- **Rule-based fallback** if the AI fails, so the user always gets an answer.
+- **Rate limiting** on every AI endpoint; Zod validation on every input.
+- **Row-Level Security** on all tables; security headers and a CSP in `next.config.mjs`.
+- **Quick exit** for women whose phones may be watched.
 
 ## Project layout
 
 ```
 src/
   app/
-    page.tsx              landing
-    report/               incident form (⭐)
-    dashboard/            user's reports (RLS)
-    assessment/           risk score
-    learn/ checklist/ resources/   static features
-    api/incidents/route.ts   validate → classify → insert (server-only AI)
-    auth/callback/route.ts   magic-link exchange
+    page.tsx                 home = the scam checker
+    api/check/               POST: is this a scam? (web)
+    api/whatsapp/            WhatsApp Cloud API webhook
+    api/scam-reports/        anonymous reports + weekly count
+    learn/ resources/ checklist/ assessment/ report/ dashboard/
+  components/                ScamChecker, SpeakButton, LanguageSwitcher, QuickExit…
+  i18n/dictionaries.ts       ALL UI text, one block per language: add languages here
   lib/
-    ai/classify.ts        Gemini + rubric + fallback + injection guard
-    supabase/             browser + server clients
-    validation.ts  rate-limit.ts  types.ts
-  components/             AuthForm, SeverityBadge
-supabase/schema.sql       tables + RLS
+    uganda.ts                ALL Uganda content: help channels, scams, rules, AI context
+    scam/check.ts            the checker: masking, AI, rule-based fallback
+    ai/                      incident triage + safety check-up advice
+supabase/                    schema.sql, scam_reports.sql
 ```
+
+## Adding a language (Acholi, Ateso, Lugbara, Lusoga…)
+
+Copy the `en` block in `src/i18n/dictionaries.ts`, translate it, and add it to
+`LANGS` and `DICTS`. The AI answers in the new language automatically.

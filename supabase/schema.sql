@@ -86,3 +86,7 @@ create policy "assessments_insert_own" on public.assessments
 
 create policy "assessments_delete_own" on public.assessments
   for delete using (auth.uid() = user_id);
+
+-- ============================================================================
+-- Anonymous scam reports: see supabase/scam_reports.sql (run it after this file).
+-- ============================================================================

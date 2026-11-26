@@ -1,6 +1,8 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { z } from "zod";
+import { geminiModel } from "@/lib/ai/model";
 import { QUESTIONS, type Answers } from "@/lib/assessment";
+import { AI_CONTEXT } from "@/lib/uganda";
 
 export interface AssessmentResult {
   recommendations: string[];
@@ -27,14 +29,16 @@ async function aiRecommendations(
 
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
+    model: geminiModel(),
     generationConfig: { responseMimeType: "application/json", temperature: 0.3 },
   });
 
   const prompt = `You are a digital-safety coach for SecureHer, helping women in
-Nigeria improve their online safety. Based on this self-assessment (safety
+Uganda improve their online safety. Based on this self-assessment (safety
 score ${score}/100), give 3–5 personalised, encouraging, and specific next
 steps, ordered by impact.
+
+${AI_CONTEXT}
 
 Answers:
 ${summariseAnswers(answers)}
